@@ -1,0 +1,8 @@
+/* إضافات نبض لايف — ملف مستقل */
+.tool-btn:disabled { opacity: 0.4; cursor: default; }
+.reaction-bar { position: absolute; top: 12px; inset-inline-end: 12px; display: flex; flex-direction: column; gap: 6px; z-index: 14; }
+.reaction-bar button { width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(229, 193, 88, 0.3); background: rgba(19, 19, 36, 0.85); font-size: 1.1rem; cursor: pointer; padding: 0; }
+.reaction-bar button:active { transform: scale(0.88); }
+.float-emoji { position: absolute; bottom: 16px; font-size: 2rem; pointer-events: none; z-index: 13; animation: nabdFloat 2.1s ease-out forwards; }
+@keyframes nabdFloat { 0% { transform: translateY(0) scale(0.6); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-240px) scale(1.3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .float-emoji { animation-duration: 0.01s; } }

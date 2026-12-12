@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0B14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="نبض لايف | abdcode" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="description" content="لوحة رسم وكتابة وصوت مباشر لحظي بين شخصين - تطوير abdcode" />
+  <title>نبض لايف | Nabd Live</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./extras.css" />
+</head>
+<body>
+  <!-- شاشة البداية / الربط السريع -->
+  <div id="lobbyScreen" class="screen active">
+    <div class="lobby-card">
+      <div class="brand-badge">
+        <span class="pulse-dot"></span>
+        <span>بث حي مباشر</span>
+      </div>
+      <div class="logo-ring">
+        <svg viewBox="0 0 64 64" width="44" height="44" fill="none">
+          <path d="M12 42 C20 18, 30 50, 38 24 C43 10, 48 34, 54 28" stroke="#E5C158" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="54" cy="28" r="4" fill="#9D4EDD"/>
+        </svg>
+      </div>
+      <h1>نبض لايف</h1>
+      <p class="subtitle">ارسم، اكتب، وتكلم مع الطرف الثاني بنفس اللحظة — يظهر خطك وصوتك فوراً كأنكم على شاشة واحدة.</p>
+
+      <div class="input-group">
+        <label for="userNameInput">اسمك أو لقبك</label>
+        <input type="text" id="userNameInput" placeholder="مثلاً: عبد" maxlength="20" />
+      </div>
+
+      <div class="action-buttons">
+        <button id="createRoomBtn" class="btn btn-primary">
+          <span>إنشاء غرفة جديدة</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+
+        <div class="divider"><span>أو انضم برمز الغرفة</span></div>
+
+        <div class="join-row">
+          <input type="text" id="roomCodeInput" placeholder="أدخل الرمز (مثال: 4829)" maxlength="8" inputmode="numeric" />
+          <button id="joinRoomBtn" class="btn btn-secondary">دخول</button>
+        </div>
+
+        <button id="demoModeBtn" class="btn btn-ghost">
+          <span>معاينة حية فورية (وضع التجربة الذكي)</span>
+        </button>
+      </div>
+
+      <div id="installBanner" class="install-banner hidden">
+        <div class="install-text">
+          <strong>ثبّت التطبيق على جهازك</strong>
+          <span>يعمل بملء الشاشة بدون متصفح ومع إشعارات فورية</span>
+        </div>
+        <button id="installAppBtn" class="btn btn-gold-sm">تثبيت</button>
+      </div>
+
+      <footer class="app-footer">
+        <div class="brand-links">
+          <a href="https://abdcode.pages.dev/" target="_blank" rel="noopener">abdcode.pages.dev</a>
+          <span>•</span>
+          <a href="https://youtube.com/@abdcode3" target="_blank" rel="noopener">YouTube @abdcode3</a>
+        </div>
+        <p class="copyright">الحقوق محفوظة لـ <strong>abdcode</strong> © 2026</p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- شاشة اللوحة الحية الرئيسية -->
+  <div id="workspaceScreen" class="screen">
+    <!-- الشريط العلوي -->
+    <header class="top-bar">
+      <div class="room-info">
+        <button id="leaveRoomBtn" class="icon-btn" title="خروج">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        </button>
+        <div class="room-pill" id="copyCodeBtn" title="اضغط لنسخ الرمز ومشاركته">
+          <span class="status-indicator" id="connectionStatusDot"></span>
+          <span>غرفة: <strong id="displayRoomCode">----</strong></span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        </div>
+      </div>
+
+      <div class="partner-status" id="partnerStatusPill">
+        <span class="partner-dot"></span>
+        <span id="partnerStatusText">بانتظار الطرف الثاني...</span>
+      </div>
+
+      <div class="top-actions">
+        <button id="nudgeBtn" class="nudge-btn" title="إرسال نبضة تنبيه لشاشة القفل">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span>نبضة</span>
+        </button>
+        <button id="shareRoomBtn" class="icon-btn" title="مشاركة الرابط">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- شريط الكتابة الفورية السريعة (يظهر حرف بحرف مباشرة) -->
+    <div class="live-type-bar">
+      <div class="type-input-wrap">
+        <input type="text" id="liveTextInput" placeholder="اكتب هنا ليظهر حرف بحرف فوراً على شاشة الطرف الثاني..." autocomplete="off" />
+        <button id="clearLiveTextBtn" class="clear-text-btn" title="مسح النص">×</button>
+      </div>
+      <div id="partnerLiveBanner" class="partner-live-banner hidden">
+        <span class="typing-tag" id="partnerTypingLabel">يكتب الآن:</span>
+        <span id="partnerLiveTextDisplay" class="partner-live-text"></span>
+      </div>
+    </div>
+
+    <!-- مساحة الرسم والكتابة الحرة -->
+    <main class="canvas-container" id="canvasWrapper">
+      <canvas id="drawingCanvas"></canvas>
+      <!-- مؤشر إصبع/قلم الطرف الثاني المباشر -->
+      <div id="remoteCursor" class="remote-cursor hidden">
+        <span class="cursor-ring"></span>
+        <span class="cursor-name" id="remoteCursorName">الطرف الثاني</span>
+      </div>
+      <!-- إشعار عائم داخل اللوحة -->
+      <div id="toastMessage" class="toast hidden"></div>
+    </main>
+
+    <!-- شريط الأدوات السفلي -->
+    <footer class="bottom-dock">
+      <div class="colors-row">
+        <button class="color-swatch active" data-color="#E5C158" style="--c:#E5C158" aria-label="ذهبي"></button>
+        <button class="color-swatch" data-color="#A855F7" style="--c:#A855F7" aria-label="بنفسجي"></button>
+        <button class="color-swatch" data-color="#FF4D6D" style="--c:#FF4D6D" aria-label="وردي"></button>
+        <button class="color-swatch" data-color="#38BDF8" style="--c:#38BDF8" aria-label="سماوي"></button>
+        <button class="color-swatch" data-color="#4ADE80" style="--c:#4ADE80" aria-label="أخضر"></button>
+        <button class="color-swatch" data-color="#FFFFFF" style="--c:#FFFFFF" aria-label="أبيض"></button>
+      </div>
+
+      <div class="tools-row">
+        <button id="penToolBtn" class="tool-btn active" title="قلم رسم">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+        </button>
+
+        <button id="neonToolBtn" class="tool-btn" title="قلم نيون متوهج">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </button>
+
+        <button id="eraserToolBtn" class="tool-btn" title="ممحاة">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8L13.4 2.8c.8-.8 2-.8 2.8 0L21 7.6c.8.8.8 2 0 2.8L11 20"/></svg>
+        </button>
+
+        <div class="size-control" title="سمك الخط">
+          <input type="range" id="brushSizeInput" min="2" max="22" value="5" />
+        </div>
+
+        <!-- زر المايك المباشر (اضغط للتحدث أو فعّل البث الصوتي) -->
+        <button id="voiceLiveBtn" class="voice-btn" title="بث صوتي مباشر">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          <span id="voiceLabel">صوت حي</span>
+        </button>
+
+        <button id="saveImageBtn" class="tool-btn" title="حفظ اللوحة كصورة">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+
+        <button id="clearBoardBtn" class="tool-btn danger" title="مسح اللوحة بالكامل">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- PeerJS للاتصال المباشر الفوري بين الأجهزة (WebRTC Data + Live Audio) -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="./app.js"></script>
+  <script src="./extras.js"></script>
+  <script src="./hub.js"></script>
+</body>
+</html>
