@@ -1,6 +1,6 @@
 // اتصال الغرف بالخادم + الموافقة + الحد الأقصى + إشعارات الدخول والخروج — ملف مستقل
 // ضع رابط الخادم هنا. اتركه فارغاً لتعطيل الميزة.
-const NABD_HUB_URL = "";
+const NABD_HUB_URL = "https://nabd-hub.abdcode.workers.dev";
 
 (() => {
   const HUB = NABD_HUB_URL.replace(/\/$/, "");
