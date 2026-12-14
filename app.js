@@ -9,8 +9,8 @@ const workspaceScreen = document.getElementById("workspaceScreen");
 const userNameInput = document.getElementById("userNameInput");
 const roomCodeInput = document.getElementById("roomCodeInput");
 const createRoomBtn = document.getElementById("createRoomBtn");
-const joinRoomBtn = document.getElementById("joinRoomBtn");
-const demoModeBtn = document.getElementById("demoModeBtn");
+const typeGroupBtn = document.getElementById("typeGroupBtn");
+const typePrivateBtn = document.getElementById("typePrivateBtn");
 const leaveRoomBtn = document.getElementById("leaveRoomBtn");
 const displayRoomCode = document.getElementById("displayRoomCode");
 const copyCodeBtn = document.getElementById("copyCodeBtn");
@@ -186,43 +186,49 @@ function leaveWorkspace() {
   liveTextInput.value = "";
 }
 
-// إنشاء غرفة جديدة (المضيف)
+// الدخول إلى الغرفة: مجموعة (عبر الخادم) أو خاص (مباشر)
+const isPrivateSel = () => typePrivateBtn.classList.contains("active");
+function pickType(t) {
+  typeGroupBtn.classList.toggle("active", t === "group");
+  typePrivateBtn.classList.toggle("active", t === "private");
+}
+typeGroupBtn.addEventListener("click", () => pickType("group"));
+typePrivateBtn.addEventListener("click", () => pickType("private"));
+
+function savedRooms() { try { return JSON.parse(localStorage.getItem("nabd_rooms") || "[]"); } catch (_) { return []; } }
+function renderRooms() {
+  const box = document.getElementById("myRooms");
+  box.innerHTML = "";
+  savedRooms().forEach((r) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn btn-ghost";
+    b.textContent = (r.type === "private" ? "🔒 " : "👥 ") + r.code;
+    b.addEventListener("click", () => { pickType(r.type); roomCodeInput.value = r.code; });
+    box.appendChild(b);
+  });
+}
+renderRooms();
+
 createRoomBtn.addEventListener("click", () => {
-  myName = userNameInput.value.trim() || "الطرف الأول";
+  myName = userNameInput.value.trim() || "ضيف";
   localStorage.setItem("nabd_username", myName);
-  isHost = true;
+  const type = isPrivateSel() ? "private" : "group";
+  let code = roomCodeInput.value.trim() || localStorage.getItem("nabd_code_" + type) || String(Math.floor(1000 + Math.random() * 9000));
+  localStorage.setItem("nabd_code_" + type, code);
+  const list = savedRooms().filter((r) => !(r.code === code && r.type === type));
+  list.unshift({ code, type });
+  localStorage.setItem("nabd_rooms", JSON.stringify(list.slice(0, 8)));
+  renderRooms();
   isDemoMode = false;
-  const code = String(Math.floor(1000 + Math.random() * 9000));
-  initPeerHost(code);
-});
-
-// الانضمام لغرفة موجودة
-joinRoomBtn.addEventListener("click", () => {
-  const code = roomCodeInput.value.trim();
-  if (!code) {
-    alert("أدخل رمز الغرفة أولاً");
-    return;
+  if (type === "group") {
+    isHost = false;
+    enterWorkspace(code);
+    connectionStatusDot.classList.add("connected");
+    partnerStatusText.textContent = "غرفة جماعية";
+  } else {
+    isHost = true;
+    initPeerHost(code);
   }
-  myName = userNameInput.value.trim() || "الطرف الثاني";
-  localStorage.setItem("nabd_username", myName);
-  isHost = false;
-  isDemoMode = false;
-  initPeerGuest(code);
-});
-
-// وضع المعاينة الفورية بدون حاجة لجهاز ثاني
-demoModeBtn.addEventListener("click", () => {
-  myName = userNameInput.value.trim() || "عبد";
-  isDemoMode = true;
-  enterWorkspace("DEMO");
-  connectionStatusDot.classList.add("connected");
-  partnerStatusPill.classList.add("online");
-  partnerStatusText.textContent = "وضع التجربة الحي متصل";
-  showToast("جرب الرسم أو الكتابة فوق — ستشاهد المحاكاة الحية فوراً");
-
-  setTimeout(() => {
-    simulateRemoteActivity();
-  }, 900);
 });
 
 function initPeerHost(code) {
@@ -259,13 +265,19 @@ function initPeerHost(code) {
     });
   });
 
-  peer.on("error", () => {
-    showToast("حدث تعارض بالرمز، جرب رمزاً آخر");
+  peer.on("error", (err) => {
+    if (err && err.type === "unavailable-id") {
+      try { peer.destroy(); } catch (_) {}
+      isHost = false;
+      initPeerGuest(code);
+    } else {
+      showToast("حدث خطأ في الاتصال");
+    }
   });
 }
 
 function initPeerGuest(code) {
-  enterWorkspace(code);
+  if (currentRoomCode !== code) enterWorkspace(code);
   partnerStatusText.textContent = "جاري الاتصال بالغرفة...";
   peer = new Peer();
 

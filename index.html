@@ -44,21 +44,14 @@
       </div>
 
       <div class="action-buttons">
-        <button id="createRoomBtn" class="btn btn-primary">
-          <span>إنشاء غرفة جديدة</span>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
-        </button>
-
-        <div class="divider"><span>أو انضم برمز الغرفة</span></div>
-
         <div class="join-row">
-          <input type="text" id="roomCodeInput" placeholder="أدخل الرمز (مثال: 4829)" maxlength="8" inputmode="numeric" />
-          <button id="joinRoomBtn" class="btn btn-secondary">دخول</button>
+          <button id="typeGroupBtn" class="btn btn-secondary active" type="button">👥 مجموعة</button>
+          <button id="typePrivateBtn" class="btn btn-secondary" type="button">🔒 خاص</button>
         </div>
-
-        <button id="demoModeBtn" class="btn btn-ghost">
-          <span>معاينة حية فورية (وضع التجربة الذكي)</span>
-        </button>
+        <input type="text" id="roomCodeInput" placeholder="رقم الغرفة (اختياري)" maxlength="4" inputmode="numeric" />
+        <small class="subtitle">عند ترك الرقم فارغاً يُنشأ رقم عشوائي مرة واحدة ويبقى ثابتاً.</small>
+        <button id="createRoomBtn" class="btn btn-primary"><span>دخول الغرفة</span></button>
+        <div id="myRooms" class="my-rooms"></div>
       </div>
 
       <div id="installBanner" class="install-banner hidden">
@@ -123,19 +116,6 @@
       </div>
     </div>
 
-    <!-- مساحة الرسم والكتابة الحرة -->
-    <main class="canvas-container" id="canvasWrapper">
-      <canvas id="drawingCanvas"></canvas>
-      <!-- مؤشر إصبع/قلم الطرف الثاني المباشر -->
-      <div id="remoteCursor" class="remote-cursor hidden">
-        <span class="cursor-ring"></span>
-        <span class="cursor-name" id="remoteCursorName">الطرف الثاني</span>
-      </div>
-      <!-- إشعار عائم داخل اللوحة -->
-      <div id="toastMessage" class="toast hidden"></div>
-    </main>
-
-    <!-- شريط الأدوات السفلي -->
     <footer class="bottom-dock">
       <div class="colors-row">
         <button class="color-swatch active" data-color="#E5C158" style="--c:#E5C158" aria-label="ذهبي"></button>
@@ -178,6 +158,25 @@
         </button>
       </div>
     </footer>
+
+    <!-- مساحة الرسم والكتابة الحرة -->
+    <main class="canvas-container" id="canvasWrapper">
+      <canvas id="drawingCanvas"></canvas>
+      <!-- مؤشر إصبع/قلم الطرف الثاني المباشر -->
+      <div id="remoteCursor" class="remote-cursor hidden">
+        <span class="cursor-ring"></span>
+        <span class="cursor-name" id="remoteCursorName">الطرف الثاني</span>
+      </div>
+      <!-- إشعار عائم داخل اللوحة -->
+      <div id="toastMessage" class="toast hidden"></div>
+    </main>
+
+    <section id="chatPanel" class="chat-panel">
+      <div id="chatLog" class="chat-log"></div>
+      <div class="chat-row"><input type="text" id="chatInput" placeholder="اكتب رسالة..." autocomplete="off" /><button id="chatSendBtn" class="btn btn-primary" type="button">إرسال</button></div>
+    </section>
+
+    <!-- شريط الأدوات السفلي -->
   </div>
 
   <!-- PeerJS للاتصال المباشر الفوري بين الأجهزة (WebRTC Data + Live Audio) -->
@@ -185,5 +184,6 @@
   <script src="./app.js"></script>
   <script src="./extras.js"></script>
   <script src="./hub.js"></script>
+  <script src="./chat.js"></script>
 </body>
 </html>

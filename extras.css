@@ -6,3 +6,11 @@
 .float-emoji { position: absolute; bottom: 16px; font-size: 2rem; pointer-events: none; z-index: 13; animation: nabdFloat 2.1s ease-out forwards; }
 @keyframes nabdFloat { 0% { transform: translateY(0) scale(0.6); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-240px) scale(1.3); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .float-emoji { animation-duration: 0.01s; } }
+
+.btn.active { outline: 2px solid #E5C158; }
+.my-rooms { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.chat-panel { flex: 0 0 auto; height: 170px; display: flex; flex-direction: column; background: rgba(19, 19, 36, 0.95); border-top: 1px solid rgba(229, 193, 88, 0.25); }
+.chat-log { flex: 1; overflow-y: auto; padding: 8px 12px; font-size: 0.85rem; }
+.chat-msg { margin-bottom: 4px; } .chat-msg.mine { color: #E5C158; }
+.chat-row { display: flex; gap: 6px; padding: 6px 10px calc(6px + env(safe-area-inset-bottom)); }
+.chat-row input { flex: 1; min-width: 0; }

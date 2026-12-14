@@ -24,14 +24,15 @@ const NABD_HUB_URL = "https://nabd-hub.abdcode.workers.dev";
       o.querySelector("#cNo").onclick = () => done(false);
     });
   }
-  const selectedType = () => (document.getElementById("typePrivateBtn").classList.contains("active") ? "private" : "group");
+  const selectedType = () => { const b = document.getElementById("typePrivateBtn"); return !b || b.classList.contains("active") ? "private" : "group"; };
 
   // بوابة الدخول: الحظر، الامتلاء، ثم الموافقة
   document.addEventListener("click", async (e) => {
-    const btn = e.target.closest("#createRoomBtn,#joinRoomBtn");
+    const btn = e.target.closest("#createRoomBtn");
     if (!btn || bypass) return;
     e.stopImmediatePropagation(); e.preventDefault();
-    const code = (document.getElementById("roomCode4Input").value || "").trim();
+    const codeEl = document.getElementById("roomCode4Input") || document.getElementById("roomCodeInput");
+    const code = codeEl ? (codeEl.value || "").trim() : "";
     const type = selectedType();
     try {
       const r = await (await fetch(`${HUB}/api/check?device=${DEVICE}&room=${encodeURIComponent(code)}&type=${type}`)).json();
@@ -67,12 +68,15 @@ const NABD_HUB_URL = "https://nabd-hub.abdcode.workers.dev";
         if (m.who && m.who !== myName) showToast(m.event === "join" ? `${m.who} دخل الغرفة` : `${m.who} طلع من الغرفة`, 2200);
       } else if (m.type === "board") {
         (m.draws || []).forEach((d) => handleIncomingData({ type: "draw", x1: d[0], y1: d[1], x2: d[2], y2: d[3], color: d[4], size: d[5], tool: d[6] }));
-      } else if (["draw", "live_text", "react", "nudge", "clear", "hello"].includes(m.type)) {
+      } else if (["draw", "live_text", "react", "nudge", "clear", "hello", "chat"].includes(m.type)) {
         handleIncomingData(m);
       }
     };
     ws.onclose = async () => {
-      if (!opened) { leaveWorkspace(); showToast("تعذّر الدخول إلى الغرفة", 3500); }
+      if (!opened) {
+        if (roomType === "private") { showToast("خادم الإشراف غير متاح، الغرفة تعمل مباشرة بين الجهازين", 3500); return; }
+        leaveWorkspace(); showToast("تعذّر الدخول إلى الغرفة", 3500);
+      }
     };
   }
 
